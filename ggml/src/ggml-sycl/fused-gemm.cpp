@@ -703,11 +703,11 @@ template <typename T> static constexpr bool fg_plain_type() {
 // weight of another format is declined: its reorder, if it has one (iq3_s, iq3_xxs for the mat-vec),
 // is laid out for another kernel.
 template <typename T> static constexpr bool fg_reorder_layout() {
-    return std::is_same_v<T, block_q8_0> || std::is_same_v<T, block_q2_K> || std::is_same_v<T, block_q3_K> ||
-           std::is_same_v<T, block_q4_K> || std::is_same_v<T, block_q5_K> || std::is_same_v<T, block_q6_K> ||
-           std::is_same_v<T, block_iq3_xxs> || std::is_same_v<T, block_iq3_s> || std::is_same_v<T, block_iq2_xxs> ||
-           std::is_same_v<T, block_iq2_xs> || std::is_same_v<T, block_iq2_s> || std::is_same_v<T, block_iq4_nl> ||
-           std::is_same_v<T, block_iq4_xs> || std::is_same_v<T, block_mxfp4>;
+    return std::is_same_v<T, block_q4_0> || std::is_same_v<T, block_q8_0> || std::is_same_v<T, block_q2_K> ||
+           std::is_same_v<T, block_q3_K> || std::is_same_v<T, block_q4_K> || std::is_same_v<T, block_q5_K> ||
+           std::is_same_v<T, block_q6_K> || std::is_same_v<T, block_iq3_xxs> || std::is_same_v<T, block_iq3_s> ||
+           std::is_same_v<T, block_iq2_xxs> || std::is_same_v<T, block_iq2_xs> || std::is_same_v<T, block_iq2_s> ||
+           std::is_same_v<T, block_iq4_nl> || std::is_same_v<T, block_iq4_xs> || std::is_same_v<T, block_mxfp4>;
 }
 
 // one SG_ROWS x BN output tile: B columns [b0, b0 + BN) of packed_b go to dst columns [n0, n1),
@@ -929,13 +929,14 @@ static void grouped_gemm_pack_b(const float * y, typename S::tsb * packed, const
     });
 }
 
-// Only the iq formats take the plain path; the others take only the grouped path. The plain kernel decodes
-// A again for every BN columns of a dense batch, and for those formats that costs more than the one
+// Only the iq formats and q4_0 take the plain path; the others take only the grouped path. The plain kernel
+// decodes A again for every BN columns of a dense batch, and for those formats that costs more than the one
 // dequantization of the library GEMM.
 template <typename T> static constexpr bool fg_plain_ok() {
-    return std::is_same_v<T, block_iq4_nl> || std::is_same_v<T, block_iq3_s> || std::is_same_v<T, block_iq4_xs> ||
-           std::is_same_v<T, block_iq3_xxs> || std::is_same_v<T, block_iq2_xxs> || std::is_same_v<T, block_iq2_xs> ||
-           std::is_same_v<T, block_iq2_s> || std::is_same_v<T, block_iq1_s> || std::is_same_v<T, block_iq1_m>;
+    return std::is_same_v<T, block_q4_0> || std::is_same_v<T, block_iq4_nl> || std::is_same_v<T, block_iq3_s> ||
+           std::is_same_v<T, block_iq4_xs> || std::is_same_v<T, block_iq3_xxs> || std::is_same_v<T, block_iq2_xxs> ||
+           std::is_same_v<T, block_iq2_xs> || std::is_same_v<T, block_iq2_s> || std::is_same_v<T, block_iq1_s> ||
+           std::is_same_v<T, block_iq1_m>;
 }
 
 template <typename T, bool R> struct fg_tag {
